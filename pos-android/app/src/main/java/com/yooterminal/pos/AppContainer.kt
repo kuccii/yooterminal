@@ -2,9 +2,12 @@ package com.yooterminal.pos
 
 import android.content.Context
 import androidx.annotation.MainThread
+import androidx.room.Room
 import com.yooterminal.pos.auth.AuthApi
 import com.yooterminal.pos.auth.OperatorRepository
 import com.yooterminal.pos.data.ApiClient
+import com.yooterminal.pos.data.CacheDatabase
+import com.yooterminal.pos.data.CacheRepository
 import com.yooterminal.pos.data.Company
 import com.yooterminal.pos.data.CompanyStore
 import com.yooterminal.pos.data.HttpEntitySource
@@ -45,4 +48,12 @@ class AppContainer(
 
     /** Persistence for the current company selection. */
     val company: CompanyStore = CompanyStore(store)
+
+    /** Offline response cache; a broken cache degrades to "no cache" rather than crashing. */
+    val cache: CacheRepository = CacheRepository(
+        Room.databaseBuilder(context, CacheDatabase::class.java, "yooterminal-cache.db")
+            .fallbackToDestructiveMigration()
+            .build()
+            .cacheDao()
+    )
 }
