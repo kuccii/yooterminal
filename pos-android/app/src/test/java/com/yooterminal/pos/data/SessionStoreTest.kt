@@ -12,6 +12,19 @@ class SessionStoreTest {
         override fun decrypt(blob: String) = blob.removePrefix("enc:").takeIf { blob.startsWith("enc:") }
     }
 
+    /** A cipher that blows up on read, like a Keystore key an OS upgrade invalidated. */
+    private class ThrowingCipher : TokenCipher {
+        override fun encrypt(plain: String) = "blob"
+        override fun decrypt(blob: String): String? = throw IllegalStateException("bad key")
+    }
+
+    /** A store whose reads blow up, like `getString` on a key holding another type. */
+    private class ThrowingStore : KeyValueStore {
+        override fun get(key: String): String? = throw IllegalStateException("wrong value type")
+        override fun put(key: String, value: String) = Unit
+        override fun remove(key: String) = Unit
+    }
+
     /** In-memory [KeyValueStore] the test can reach into to corrupt a stored value. */
     private class MemoryStore : KeyValueStore {
         val data = mutableMapOf<String, String>()
@@ -53,6 +66,20 @@ class SessionStoreTest {
         store.save("tok", "a@b.c")
         prefs.put("session.token", "garbage")
         assertNull(store.token())
+    }
+
+    @Test
+    fun `a cipher that throws yields null instead of propagating`() {
+        val store = SessionStore(MemoryStore(), ThrowingCipher())
+        store.save("tok", "a@b.c")
+        assertNull(store.token())
+    }
+
+    @Test
+    fun `a store that throws on read yields null instead of propagating`() {
+        val store = SessionStore(ThrowingStore(), FakeCipher())
+        assertNull(store.token())
+        assertNull(store.email())
     }
 
     @Test

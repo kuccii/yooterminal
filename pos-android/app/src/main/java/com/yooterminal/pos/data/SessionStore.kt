@@ -7,21 +7,24 @@ package com.yooterminal.pos.data
  * Keystore key on device); the email is stored as plain text because it is shown
  * in the UI and is not a credential. No password is kept.
  *
- * Reads never throw: an undecryptable blob — a corrupt value, or a key lost to a
- * factory reset — reads as "signed out" so the app falls back to the login screen
- * instead of crashing the till.
+ * Reads never throw — not on an undecryptable blob (a corrupt value, or a key lost
+ * to a factory reset) and not on a store whose `get` raises (`getString` throws
+ * `ClassCastException` when a key holds another type). A failed read is reported
+ * as "signed out", so the app falls back to the login screen instead of crashing
+ * the till.
  */
 class SessionStore(
     private val prefs: KeyValueStore,
     private val cipher: TokenCipher,
 ) {
 
-    fun token(): String? {
-        val blob = prefs.get(TOKEN_KEY) ?: return null
-        return runCatching { cipher.decrypt(blob) }.getOrNull()?.takeIf { it.isNotEmpty() }
-    }
+    fun token(): String? = runCatching { prefs.get(TOKEN_KEY)?.let(cipher::decrypt) }
+        .getOrNull()
+        ?.takeIf { it.isNotEmpty() }
 
-    fun email(): String? = prefs.get(EMAIL_KEY)?.takeIf { it.isNotBlank() }
+    fun email(): String? = runCatching { prefs.get(EMAIL_KEY) }
+        .getOrNull()
+        ?.takeIf { it.isNotBlank() }
 
     fun save(token: String, email: String) {
         // Encrypt before writing anything, so a cipher failure leaves no half session.
