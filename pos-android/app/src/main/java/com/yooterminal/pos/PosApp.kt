@@ -16,8 +16,13 @@ class PosApp : Application() {
     lateinit var printer: TicketPrinter
         private set
 
+    /** The dependency injection container for the operator app. */
+    lateinit var container: AppContainer
+        private set
+
     override fun onCreate() {
         super.onCreate()
+        container = AppContainer(this)
         printer = SunmiPrinter(this)
         printer.bind()
     }

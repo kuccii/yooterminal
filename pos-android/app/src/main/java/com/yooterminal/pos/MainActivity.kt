@@ -1,64 +1,63 @@
 package com.yooterminal.pos
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.os.Bundle
-import android.view.View
-import android.widget.Toast
-import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import androidx.fragment.app.Fragment
 import com.yooterminal.pos.databinding.ActivityMainBinding
-import kotlinx.coroutines.launch
+import com.yooterminal.pos.ui.PlaceholderFragment
+import com.yooterminal.pos.ui.nav.Destinations
+import com.yooterminal.pos.ui.nav.Destination
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
-    private val viewModel: MainViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        binding.checkTlsButton.setOnClickListener { viewModel.checkTls() }
-        binding.checkPrinterButton.setOnClickListener { viewModel.checkPrinter() }
-        binding.printTicketButton.setOnClickListener { viewModel.printSample() }
-        binding.copyDiagnosticsButton.setOnClickListener { copyDiagnostics() }
-        binding.clearButton.setOnClickListener { viewModel.clearLog() }
+        // Set up the toolbar with the company name
+        val company = (application as PosApp).container.company.current()
+        binding.toolbar.setTitle(company?.name ?: getString(R.string.app_name))
 
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.log.collect(::render) }
-                launch { viewModel.busy.collect(::setBusy) }
+        // Set up bottom navigation
+        binding.bottomNav.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_sell -> { openDestination(Destination.SELL); true }
+                R.id.nav_overview -> { openDestination(Destination.OVERVIEW); true }
+                R.id.nav_tickets -> { openDestination(Destination.TICKETS); true }
+                R.id.nav_validate -> { openDestination(Destination.VALIDATE); true }
+                R.id.nav_more -> { showMoreMenu(); true }
+                else -> false
             }
+        }
+
+        // Restore the selected destination or default to overview
+        val hasToken = (application as PosApp).container.session.token() != null
+        if (!hasToken) {
+            openDestination(Destination.SELL)
+        } else {
+            openDestination(Destination.OVERVIEW)
         }
     }
 
-    private fun render(lines: List<String>) {
-        binding.statusText.text =
-            lines.joinToString("\n").ifEmpty { getString(R.string.status_placeholder) }
-        // The newest line is the one that matters; keep it in view.
-        binding.statusScroll.post { binding.statusScroll.fullScroll(View.FOCUS_DOWN) }
-    }
-
-    private fun setBusy(busy: Boolean) {
-        binding.checkTlsButton.isEnabled = !busy
-        binding.checkPrinterButton.isEnabled = !busy
-        binding.printTicketButton.isEnabled = !busy
-    }
-
-    private fun copyDiagnostics() {
-        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(
-            ClipData.newPlainText(
-                getString(R.string.diagnostics_label),
-                viewModel.diagnosticsText(),
-            )
+    private fun openDestination(dest: Destination) {
+        val fragment = PlaceholderFragment.newInstance(
+            title = dest.title,
+            message = "Coming soon",
         )
-        Toast.makeText(this, R.string.diagnostics_copied, Toast.LENGTH_SHORT).show()
+        replaceFragment(fragment, dest.id)
+    }
+
+    private fun showMoreMenu() {
+        // TODO: Tasks 11-15 will implement the real more menu
+        openDestination(Destination.TIMETABLE)
+    }
+
+    private fun replaceFragment(fragment: Fragment, tag: String) {
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragment_container, fragment, tag)
+            .commit()
     }
 }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">YooTerminal POS</string>
+    <string name="app_name">YooTerminal Operator</string>
 
     <string name="check_tls">Check TLS</string>
     <string name="check_printer">Check printer</string>
@@ -8,7 +8,14 @@
     <string name="copy_diagnostics">Copy diagnostics</string>
     <string name="clear_log">Clear</string>
 
-    <string name="diagnostics_label">YooTerminal POS diagnostics</string>
+    <string name="diagnostics_label">YooTerminal Operator diagnostics</string>
     <string name="diagnostics_copied">Diagnostics copied</string>
     <string name="status_placeholder">Tap a button to run a check.</string>
+
+    <!-- Navigation menu labels -->
+    <string name="nav_sell">Sell</string>
+    <string name="nav_overview">Overview</string>
+    <string name="nav_tickets">Tickets</string>
+    <string name="nav_validate">Validate</string>
+    <string name="nav_more">More</string>
 </resources>

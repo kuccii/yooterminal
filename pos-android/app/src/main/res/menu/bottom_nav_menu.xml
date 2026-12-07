@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/nav_sell"
+        android:icon="@drawable/ic_nav_sell"
+        android:title="@string/nav_sell" />
+    <item
+        android:id="@+id/nav_overview"
+        android:icon="@drawable/ic_nav_overview"
+        android:title="@string/nav_overview" />
+    <item
+        android:id="@+id/nav_tickets"
+        android:icon="@drawable/ic_nav_tickets"
+        android:title="@string/nav_tickets" />
+    <item
+        android:id="@+id/nav_validate"
+        android:icon="@drawable/ic_nav_validate"
+        android:title="@string/nav_validate" />
+    <item
+        android:id="@+id/nav_more"
+        android:icon="@drawable/ic_nav_more"
+        android:title="@string/nav_more" />
+</menu>
