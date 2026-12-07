@@ -1,5 +1,6 @@
 package com.yooterminal.pos.auth
 
+import com.yooterminal.pos.data.ApiException
 import com.yooterminal.pos.data.InvalidCredentialsException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -49,7 +50,13 @@ class SignInViewModel(
                 throw e
             } catch (e: InvalidCredentialsException) {
                 SignInState.Error(INVALID_CREDENTIALS)
+            } catch (e: ApiException) {
+                // The server answered and said no (400/429/5xx): it is reachable, so
+                // "check the network" would send the operator hunting for a problem
+                // that is not there. Show the server's own wording instead.
+                SignInState.Error(e.message ?: REQUEST_FAILED)
             } catch (e: IOException) {
+                // Reaching this branch means no response arrived at all.
                 SignInState.Error(NO_CONNECTION)
             } catch (e: Exception) {
                 // Anything else is the server's own wording (or at worst its class
@@ -64,5 +71,7 @@ class SignInViewModel(
         const val INVALID_CREDENTIALS = "Invalid email or password"
 
         const val NO_CONNECTION = "No connection. Check the network and retry."
+
+        const val REQUEST_FAILED = "Request failed"
     }
 }

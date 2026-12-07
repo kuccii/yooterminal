@@ -300,4 +300,19 @@ class SignInTest {
             vm.awaitSettled(),
         )
     }
+
+    @Test
+    fun `the view model maps a server HTTP error to the server message`() = runTest {
+        server.enqueue(
+            MockResponse().setResponseCode(500).setBody("""{"error":"Server overloaded, try again later"}"""),
+        )
+        val vm = SignInViewModel(api, OperatorRepository(FakeEntities(emptyList())), backgroundScope)
+
+        vm.signIn("ops@example.com", "hunter2")
+
+        assertEquals(
+            SignInState.Error("Server overloaded, try again later"),
+            vm.awaitSettled(),
+        )
+    }
 }
