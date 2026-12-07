@@ -18,4 +18,25 @@
     <string name="nav_tickets">Tickets</string>
     <string name="nav_validate">Validate</string>
     <string name="nav_more">More</string>
+
+    <!-- Sign in -->
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="sign_in">Sign in</string>
+    <string name="version_label_placeholder">Version %1$s</string>
+    <string name="error_invalid_credentials">Invalid email or password</string>
+    <string name="error_no_connection">No connection. Check the network and retry.</string>
+    <string name="error_session_expired">Your session expired. Sign in again.</string>
+
+    <!-- No company -->
+    <string name="no_company_title">No company linked</string>
+    <string name="no_company_message">No company is linked to this account yet. Ask an administrator to approve it.</string>
+    <string name="sign_out">Sign out</string>
+
+    <!-- Company picker -->
+    <string name="choose_company_title">Choose your company</string>
+    <string name="company_picker_cancel">Cancel</string>
+
+    <!-- Toolbar -->
+    <string name="toolbar_company_pending">%1$s (pending review)</string>
 </resources>
