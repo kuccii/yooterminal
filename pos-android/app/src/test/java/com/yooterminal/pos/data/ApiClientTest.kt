@@ -11,10 +11,12 @@ import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.net.UnknownServiceException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ApiClientTest {
@@ -146,16 +148,25 @@ class ApiClientTest {
     }
 
     @Test
-    fun `http is rejected before a request is made`() {
+    fun `http is rejected before a request is made`() = runTest {
         val httpBase = server.url("/").toString()
         assertTrue(httpBase.startsWith("http://"))
 
-        val error = runCatching { requireHttpsBaseUrl(httpBase) }.exceptionOrNull()
-        assertTrue(error is IllegalArgumentException)
+        val rejectedUrl = runCatching { requireHttpsBaseUrl(httpBase) }.exceptionOrNull()
+        assertTrue(rejectedUrl is IllegalArgumentException)
 
         assertTrue(ApiClient.PRODUCTION_BASE_URL.startsWith("https://"))
         requireHttpsBaseUrl(ApiClient.PRODUCTION_BASE_URL)
 
+        // Prove the production client itself — not just the pure helper — is
+        // TLS-only: with the default client it fails on the plain-HTTP origin
+        // before any bytes reach the server.
+        server.enqueue(MockResponse().setBody("{}"))
+        val guardedClient = ApiClient(httpBase, session)
+        val transportError = runCatching { guardedClient.get("/bookings") }.exceptionOrNull()
+
+        assertNotNull(transportError)
+        assertTrue(transportError is UnknownServiceException)
         assertEquals(0, server.requestCount)
     }
 }

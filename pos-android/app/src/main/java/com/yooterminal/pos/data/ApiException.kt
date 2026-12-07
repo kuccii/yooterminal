@@ -3,12 +3,14 @@ package com.yooterminal.pos.data
 import java.io.IOException
 
 /**
- * An HTTP response the caller must handle, carrying the status code the screen
- * may act on.
+ * An HTTP-status failure returned by the API, carrying the status code the
+ * screen may act on.
  *
- * Every failure the UI can show lands here (or in one of its subclasses), so a
- * caller reads `message` for the server's own wording and `status` to decide
- * whether to retry or back out.
+ * These are responses, not transport problems: DNS, connect, TLS-handshake and
+ * timeout failures surface as raw [IOException]s from OkHttp instead, so a
+ * caller that must tell "the server said no" from "no connection" catches both.
+ * `message` carries the server's own wording when it sent any; `status` tells a
+ * screen whether to retry or back out.
  */
 open class ApiException(message: String, val status: Int) : IOException(message)
 
