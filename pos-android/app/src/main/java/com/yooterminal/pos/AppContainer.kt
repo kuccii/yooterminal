@@ -10,12 +10,14 @@ import com.yooterminal.pos.data.CacheDatabase
 import com.yooterminal.pos.data.CacheRepository
 import com.yooterminal.pos.data.Company
 import com.yooterminal.pos.data.CompanyStore
+import com.yooterminal.pos.data.ContextRepository
 import com.yooterminal.pos.data.HttpEntitySource
 import com.yooterminal.pos.data.KeyValueStore
 import com.yooterminal.pos.data.SessionStore
 import com.yooterminal.pos.data.SharedPrefsStore
 import com.yooterminal.pos.data.TokenCipher
 import com.yooterminal.pos.data.AndroidTokenCipher
+import com.yooterminal.pos.overview.OverviewRepository
 
 /**
  * The dependency injection container for the operator app.
@@ -56,4 +58,10 @@ class AppContainer(
             .build()
             .cacheDao()
     )
+
+    /** Context repository for fetching server context (operator, time, app policy). */
+    val contexts: ContextRepository = ContextRepository(api)
+
+    /** Overview repository for loading dashboard metrics. */
+    val overview: OverviewRepository = OverviewRepository(entities, cache)
 }
