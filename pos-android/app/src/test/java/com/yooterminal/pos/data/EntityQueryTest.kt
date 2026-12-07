@@ -32,6 +32,12 @@ class EntityQueryTest {
         assertEquals("""{"booking_ref":"BL 7K&2"}""", params["filter"])
     }
 
+    @Test
+    fun `numbers survive filter serialization`() {
+        val params = parseQuery(EntityQuery(filter = mapOf("price" to 100)).toQueryString())
+        assertEquals("""{"price":100}""", params["filter"])
+    }
+
     /** Splits a query string on `&` and URL-decodes each value, like the server would. */
     private fun parseQuery(query: String): Map<String, String> {
         val body = query.removePrefix("?")
