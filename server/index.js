@@ -69,7 +69,7 @@ app.use('/api/seats', createSeatsRouter());
 app.use('/api/profile', createProfileRouter());
 app.use('/api/site-content', createSiteContentRouter());
 app.use('/api/notifications', createNotificationsRouter());
-app.use('/api/pos', createPosRouter());
+app.use('/api/pos', createPosRouter({ sqlite, getCallerFn: getCaller }));
 
 // Unknown /api routes → 404 JSON (never the SPA).
 app.use('/api', (req, res) => {
