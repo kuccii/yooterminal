@@ -129,7 +129,7 @@ const PLATFORM_SETTINGS = [
 ];
 
 const COUPONS = [
-  { code: 'WELCOME10', description: '10% off your first booking', discount_type: 'percent', discount_value: 10, min_amount: 10000, active: 1 },
+  { code: 'WELCOME10', description: '10% off your first booking', discount_type: 'percent', discount_value: 10, min_amount: 10000, active: 1, operator_slug: 'rwenzori-express', operator_owner_email: 'operator@example.com' },
 ];
 
 const SITE_CONTENT = [
